@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    name: Validate manifest and scripts
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate JSON manifest
+        run: |
+          jq empty manifests/plugin_manifest.json
+          jq -r '.plugins[] | "  \(.install_order)  \(.component)  \(.release)"' manifests/plugin_manifest.json
+      - name: Shellcheck (continue on warning)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          shellcheck scripts/*.sh || true
+      - name: Bash syntax check
+        run: |
+          for f in scripts/*.sh; do
+            bash -n "$f"
+          done
+
+  bundle:
+    runs-on: ubuntu-latest
+    name: Build bundle ZIP (smoke test)
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install jq + zip
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq jq zip
+      - name: Build bundle
+        run: ./scripts/build_bundle.sh
+      - name: Inspect bundle layout
+        run: |
+          unzip -l dist/m365-bundle-*.zip | head -40
+      - name: Validate sha256 sidecar
+        run: ( cd dist && shasum -a 256 -c m365-bundle-*.zip.sha256 )
+      - name: Upload bundle artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: m365-bundle
+          path: |
+            dist/m365-bundle-*.zip
+            dist/m365-bundle-*.zip.sha256
+          retention-days: 30

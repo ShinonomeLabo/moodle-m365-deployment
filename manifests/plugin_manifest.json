@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Microsoft 365 Integration Bundle for Moodle 4.5",
+  "release": "1.0.0",
+  "moodle_min_version": "2024100700",
+  "moodle_branch": "MOODLE_405_STABLE",
+  "upstream": {
+    "repository": "https://github.com/Microsoft/o365-moodle",
+    "tag": "v20260423_m405",
+    "commit": "39f538c9e3e65aeefe77105042b8db773005ec13"
+  },
+  "plugins": [
+    {
+      "component": "auth_oidc",
+      "destination": "auth/oidc",
+      "release": "4.5.6",
+      "version": "2024100730",
+      "source_repo": "ShinonomeLabo/moodle-auth_oidc",
+      "source_ref": "main",
+      "required": true,
+      "install_order": 10,
+      "depends_on": []
+    },
+    {
+      "component": "local_o365",
+      "destination": "local/o365",
+      "release": "4.5.6",
+      "version": "2024100730",
+      "source_repo": "ShinonomeLabo/moodle-local_o365",
+      "source_ref": "main",
+      "required": true,
+      "install_order": 20,
+      "depends_on": ["auth_oidc"]
+    },
+    {
+      "component": "block_microsoft",
+      "destination": "blocks/microsoft",
+      "release": "4.5.5",
+      "version": "2024100720",
+      "source_repo": "ShinonomeLabo/moodle-block_microsoft",
+      "source_ref": "main",
+      "required": false,
+      "install_order": 30,
+      "depends_on": ["local_o365"]
+    },
+    {
+      "component": "repository_office365",
+      "destination": "repository/office365",
+      "release": "4.5.6",
+      "version": "2024100730",
+      "source_repo": "ShinonomeLabo/moodle-repository_office365",
+      "source_ref": "main",
+      "required": true,
+      "install_order": 40,
+      "depends_on": ["local_o365"]
+    },
+    {
+      "component": "theme_boost_o365teams",
+      "destination": "theme/boost_o365teams",
+      "release": "4.5.6",
+      "version": "2024100730",
+      "source_repo": "ShinonomeLabo/moodle-theme_boost_o365teams",
+      "source_ref": "main",
+      "required": false,
+      "install_order": 50,
+      "depends_on": []
+    },
+    {
+      "component": "local_office365",
+      "destination": "local/office365",
+      "release": "4.5.6",
+      "version": "2024100730",
+      "source_repo": "ShinonomeLabo/moodle-local_office365",
+      "source_ref": "main",
+      "required": false,
+      "install_order": 60,
+      "depends_on": [
+        "auth_oidc",
+        "block_microsoft",
+        "local_o365",
+        "repository_office365",
+        "theme_boost_o365teams"
+      ]
+    }
+  ]
+}

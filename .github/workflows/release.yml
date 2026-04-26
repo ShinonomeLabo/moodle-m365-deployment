@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    name: Build and publish bundle
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install jq + zip
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq jq zip
+      - name: Build bundle
+        run: ./scripts/build_bundle.sh
+      - name: Get manifest release
+        id: meta
+        run: |
+          rel=$(jq -r '.release' manifests/plugin_manifest.json)
+          echo "release=$rel" >> "$GITHUB_OUTPUT"
+      - name: Validate tag matches manifest release
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          MANIFEST_RELEASE: ${{ steps.meta.outputs.release }}
+        run: |
+          if [ "$TAG_NAME" != "v$MANIFEST_RELEASE" ]; then
+            echo "❌ Tag '$TAG_NAME' does not match manifest release 'v$MANIFEST_RELEASE'."
+            echo "   Bump 'release' in manifests/plugin_manifest.json to match the tag."
+            exit 1
+          fi
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/m365-bundle-*.zip
+            dist/m365-bundle-*.zip.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: true
